@@ -21,7 +21,7 @@ func _play(cue: String, pos: Vector3) -> void:
 	if stream == null: return
 	# Uma horda acertada no mesmo swing não deve somar dezenas de cortes.
 	var frame := Engine.get_physics_frames()
-	if cue in ["hit", "swish", "heavy"] and frame - int(last_frame.get(cue, -100)) < 3: return
+	if cue in ["hit", "swish", "heavy", "concrete"] and frame - int(last_frame.get(cue, -100)) < 3: return
 	var voice: AudioStreamPlayer3D
 	for child: AudioStreamPlayer3D in get_children():
 		if not child.playing:

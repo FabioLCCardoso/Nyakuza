@@ -69,6 +69,7 @@ func _build() -> void:
 	content.add_child(subtitle)
 
 func _clear() -> void:
+	title.show()
 	for node in content.get_children():
 		if node != title and node != subtitle:
 			content.remove_child(node)
@@ -113,6 +114,7 @@ func show_main() -> void:
 	subtitle.hide()
 	_button("INICIAR JOGO →", start_game, true).grab_focus()
 	_button("CONTROLES", func(): show_controls(show_main))
+	_button("COMBOS", func(): show_combos(show_main))
 	_button("SAIR", func(): get_tree().quit())
 
 func start_game() -> void:
@@ -144,6 +146,7 @@ func show_pause() -> void:
 	subtitle.hide()
 	_button("CONTINUAR", resume_game, true).grab_focus()
 	_button("CONTROLES", func(): show_controls(show_pause))
+	_button("COMBOS", func(): show_combos(show_pause))
 	_button("VOLTAR AO MENU PRINCIPAL", func(): _change_scene(MAIN))
 
 func resume_game() -> void:
@@ -156,6 +159,20 @@ func resume_game() -> void:
 		player.ignore_menu_jump = Input.is_action_pressed("jump") or Input.is_action_just_pressed("jump")
 		player.refresh_movement_input()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func show_combos(back: Callable) -> void:
+	_clear()
+	controls_visible = true
+	controls_return = back
+	title.hide()
+	subtitle.hide()
+	var card := TextureRect.new()
+	card.texture = preload("res://TesteRefatorado/UI/guia_combos.png")
+	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	card.custom_minimum_size = Vector2(720, 440)
+	content.add_child(card)
+	_button("← VOLTAR", back, true).grab_focus()
 
 func show_controls(back: Callable) -> void:
 	_clear()

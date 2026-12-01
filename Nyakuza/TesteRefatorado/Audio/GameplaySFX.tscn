@@ -17,6 +17,9 @@
 [ext_resource type="AudioStream" path="res://TesteRefatorado/Audio/SFX/Crate/sfxmint-impact-crate-break-09.wav" id="crate0"]
 [ext_resource type="AudioStream" path="res://TesteRefatorado/Audio/SFX/KatanaOnHit/KatanaMUSOU1.mp3" id="musou0"]
 
+[ext_resource type="AudioStream" path="res://TesteRefatorado/Audio/SFX/animal-cat-meow-72.wav" id="meow"]
+[ext_resource type="AudioStream" path="res://TesteRefatorado/Audio/SFX/OneShots/concrete_impact.wav" id="concrete"]
+
 [sub_resource type="AudioStreamRandomizer" id="step"]
 streams_count = 3
 stream_0/stream = ExtResource("step0")
@@ -37,5 +40,5 @@ stream_2/stream = ExtResource("swish2")
 
 [node name="GameplaySFX" type="Node"]
 script = ExtResource("script")
-clips = Dictionary[String, AudioStream]({"step": SubResource("step"), "run": SubResource("run"), "swish": SubResource("swish"), "heavy": ExtResource("heavy0"), "hit": ExtResource("hit0"), "shot": ExtResource("shot0"), "cure": ExtResource("cure0"), "crate": ExtResource("crate0"), "musou": ExtResource("musou0")})
-gain_db = Dictionary[String, float]({"step":-15.0,"run":-14.0,"swish":-10.0,"heavy":-8.0,"hit":-8.0,"shot":-8.0,"cure":-7.0,"crate":-9.0,"musou":-11.0})
+clips = Dictionary[String, AudioStream]({"meow": ExtResource("meow"), "concrete": ExtResource("concrete"), "step": SubResource("step"), "run": SubResource("run"), "swish": SubResource("swish"), "heavy": ExtResource("heavy0"), "hit": ExtResource("hit0"), "shot": ExtResource("shot0"), "cure": ExtResource("cure0"), "crate": ExtResource("crate0"), "musou": ExtResource("musou0")})
+gain_db = Dictionary[String, float]({"meow":-5.0,"concrete":-7.0,"step":-15.0,"run":-14.0,"swish":-10.0,"heavy":-8.0,"hit":-8.0,"shot":-8.0,"cure":-7.0,"crate":-9.0,"musou":-11.0})

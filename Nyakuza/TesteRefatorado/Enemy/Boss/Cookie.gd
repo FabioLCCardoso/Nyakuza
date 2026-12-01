@@ -29,6 +29,7 @@ func _physics_process(delta):
 		transforming = true
 		_flash(Color(1,.06,.1,.25), .15)
 		_play("Skill_01", 1, .08, true)
+		GameplaySFX.play_at(self, "meow")
 		aura = preload("res://TesteRefatorado/VFX/musou_aura.gd").new()
 		aura.aura_color = Color(1,.035,.06); add_child(aura)
 	super._physics_process(delta)

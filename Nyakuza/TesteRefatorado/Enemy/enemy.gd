@@ -568,6 +568,7 @@ func _slam_impact() -> void:
 	knocked_down = true
 	_spawn_shockwave()
 	CombatVFX.get_manager(get_tree()).ground_impact(global_position, slam_shockwave_radius * .65)
+	GameplaySFX.play_at(self, "concrete")
 	_shockwave_damage_neighbors()
 	DamagePopup.spawn(get_tree(), global_position + Vector3(0.0, 2.2, 0.0), str(int(slam_impact_damage)), Color(1.0, 0.55, 0.2), 1.2)
 	health.take_damage(slam_impact_damage)
@@ -880,6 +881,7 @@ func _sample_weapon_hits() -> void:
 			ground_struck = true
 			var impact: Vector3 = floor_hit.position
 			CombatVFX.get_manager(get_tree()).ground_impact(impact,area_attack_radius)
+			GameplaySFX.play_at(self, "concrete")
 			var victim := _get_target()
 			if victim != null and absf(victim.global_position.y-impact.y)<1.8:
 				var hurt := victim.get_node_or_null("HurtBox") as CombatHurtBox

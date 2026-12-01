@@ -227,6 +227,7 @@ func _start_activation() -> void:
 	player.movement_controller.velocity = Vector3.ZERO
 	activation_player.speed_scale = 1
 	activation_player.play("Spike/Skill_01", .08)
+	GameplaySFX.play_at(player, "meow")
 
 func _finish_activation() -> void:
 	activation_left = 0
