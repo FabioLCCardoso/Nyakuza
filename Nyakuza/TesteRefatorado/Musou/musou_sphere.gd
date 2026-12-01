@@ -16,8 +16,8 @@ var captured: Dictionary = {}
 var age: float = 0.0
 var next_tick: float = 0.0
 var pulse_count: int = 0
-var visual_material: ShaderMaterial
-var rings: Array[MeshInstance3D] = []
+var strokes: Array[MeshInstance3D] = []
+var beat := 0.0
 func _ready() -> void:
 	add_to_group("musou_fields")
 	radius = maxf(radius, 0.1)
@@ -45,13 +45,26 @@ func _physics_process(delta: float) -> void:
 	if age >= duration:
 		_release_all()
 		queue_free()
-func _process(delta: float) -> void:
-	for i in rings.size():
-		rings[i].rotate_object_local(Vector3(1.0, 0.3, 0.2).normalized(), delta * (2.0 + float(i) * 0.8))
-	var fade := minf(clampf(age / 0.12, 0.0, 1.0), clampf((duration - age) / 0.35, 0.0, 1.0))
-	visual_material.set_shader_parameter("opacity", fade * 0.38)
+func _process(_delta: float) -> void:
+	var ending := clampf(1.0 - (duration - age) / 0.22, 0.0, 1.0)
+	for i in strokes.size():
+		var phase := 0.0
+		if i < 3:
+			phase = fposmod(maxf(age - 0.06 * (i + 1), 0.0) * (1.7 + i * 0.23), 1.0)
+		elif i < 7:
+			phase = fposmod(age * 1.5 + (i - 3) * 0.25, 1.0)
+		elif i == 7:
+			phase = clampf((age - beat) / minf(tick_interval, 0.19), 0.0, 1.0)
+		else:
+			phase = ending
+		strokes[i].visible = ending == 0.0 if i < 8 else ending > 0.0
+		(strokes[i].material_override as ShaderMaterial).set_shader_parameter("phase", phase)
+
 func _pulse() -> void:
 	pulse_count += 1
+	beat = age
+	strokes[7].rotation.z = 0.52 if pulse_count % 2 else -0.68
+	strokes[7].rotation.y = (pulse_count - 1) * 1.23
 	# Uma consulta ao grupo por pulso (4 Hz), sem referencias persistentes a mortos.
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
@@ -75,35 +88,42 @@ func _pulse() -> void:
 		enemy.hurt_box.receive_hit(hit)
 		hit_landed.emit(hit, enemy.hurt_box)
 func _build_visuals() -> void:
-	visual_material = ShaderMaterial.new()
-	visual_material.shader = preload("res://TesteRefatorado/Musou/cutting_sphere.gdshader")
-	var shell := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = radius
-	sphere.height = radius * 2.0
-	sphere.radial_segments = 32
-	sphere.rings = 16
-	shell.mesh = sphere
-	shell.material_override = visual_material
-	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(shell)
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.albedo_color = Color(0.45, 0.85, 1.0)
-	# Tres laminas orbitais, geometria compartilhada; nenhum spawn a cada tick.
-	var torus := TorusMesh.new()
-	torus.inner_radius = radius - 0.025
-	torus.outer_radius = radius
-	torus.rings = 48
-	torus.ring_segments = 4
-	for i in 3:
-		var ring := MeshInstance3D.new()
-		ring.mesh = torus
-		ring.material_override = ring_mat
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(ring)
-		ring.rotation = Vector3(float(i) * 0.9 + 0.3, float(i), float(i) * 0.65)
-		rings.append(ring)
+	# Fixed ribbons: their UVs draw the brush from root to tip.
+	for i in 10:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for j in 40:
+			for corner in [0, 1, 2, 2, 1, 3]:
+				var u := (j + (1 if corner >= 2 else 0)) / 40.0
+				var v := float(corner % 2)
+				var pos: Vector3
+				if i < 3:
+					var angle := u * (3.5 + i * 0.42)
+					pos = Vector3(cos(angle), (v - 0.5) * 0.10, sin(angle)) * radius
+				elif i < 7:
+					var angle := u * 1.15
+					var r := radius * (1.0 - u * 0.93)
+					pos = Vector3(cos(angle) * r, -0.75 + u * 0.32 + (v - 0.5) * 0.085, sin(angle) * r)
+				else:
+					pos = Vector3((u * 2.0 - 1.0) * radius, (v - 0.5) * radius * 0.12, 0)
+				surface.set_uv(Vector2(u, v))
+				surface.add_vertex(pos)
+		var stroke := MeshInstance3D.new()
+		stroke.mesh = surface.commit()
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://TesteRefatorado/Musou/cutting_sphere.gdshader")
+		mat.set_shader_parameter("power", 0.55 if i in range(3, 7) else 1.0)
+		stroke.material_override = mat
+		stroke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if i < 3:
+			stroke.rotation = Vector3(0.45 + i * 0.73, i * 2.1, 0.32)
+		elif i < 7:
+			stroke.rotation.y = (i - 3) * PI / 2.0
+		elif i >= 8:
+			stroke.rotation.z = 0.65 if i == 8 else -0.65
+			stroke.visible = false
+		add_child(stroke)
+		strokes.append(stroke)
 
 func _build_slots() -> void:
 	slot_spacing = maxf(slot_spacing, 0.95)

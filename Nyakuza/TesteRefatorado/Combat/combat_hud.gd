@@ -302,7 +302,7 @@ func _bind_director() -> void:
 
 func _update_wave_labels() -> void:
 	ko_label.text = "%d KOs" % director.kos
-	enemies_label.text = "VIVOS %d  |  A CHEGAR %d" % [director.alive.size(), director.pending.size()]
+	enemies_label.text = "VIVOS %d " % [director.alive.size()]
 	match director.phase:
 		WaveDirector.Phase.WAITING:
 			wave_label.text = "ONDA %d / %d EM %d" % [director.wave_index + 2, director.waves.size(), ceili(director.countdown)]

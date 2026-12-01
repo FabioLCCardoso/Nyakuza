@@ -1,12 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-uniform vec4 cut_color : source_color = vec4(0.3, 0.75, 1.0, 1.0);
-uniform float opacity : hint_range(0.0, 1.0) = 0.38;
-void fragment() {
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	float diagonal = sin((UV.x * 7.0 + UV.y * 4.0 - TIME * 1.8) * TAU);
-	float other = sin((UV.x * 5.0 - UV.y * 6.0 + TIME * 2.1) * TAU);
-	float cuts = max(smoothstep(0.975, 0.998, diagonal), smoothstep(0.98, 0.998, other));
-	ALBEDO = mix(cut_color.rgb, vec3(0.9, 0.98, 1.0), cuts);
-	ALPHA = opacity * clamp(0.04 + rim * 0.5 + cuts, 0.0, 1.0);
+uniform vec4 ink : source_color = vec4(0.12,0.85,1.0,1.0);
+uniform float phase : hint_range(0.0,1.0) = 0.0;
+uniform float power = 1.0;
+void fragment(){
+	float head = min(1.12, phase * 3.4);
+	float tail = max(-0.12, phase * 1.65 - 0.55);
+	float mask = smoothstep(tail-0.08,tail,UV.x)*(1.0-smoothstep(head-0.05,head,UV.x));
+	float width = pow(max(0.0,sin(PI*UV.x)),0.65);
+	float edge = abs(UV.y*2.0-1.0) / max(width,0.001);
+	float bristle = 0.06*sin(UV.x*72.0)+0.035*sin(UV.x*153.0+UV.y*7.0);
+	ALBEDO = mix(vec3(1.0), ink.rgb, smoothstep(0.12,0.65,edge));
+	ALPHA = mask * (1.0-smoothstep(0.72,1.0,edge+bristle)) * power;
 }
