@@ -1,4 +1,4 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bbh1kwa7hp7f3"]
 
 [ext_resource type="Script" uid="uid://c534pkv6fyild" path="res://TesteRefatorado/Scene/playerScript.gd" id="1_ikq1s"]
 [ext_resource type="Resource" uid="uid://cjx431h7nv1g2" path="res://TesteRefatorado/Player/stand.tres" id="2_aqx1k"]
@@ -23,33 +23,26 @@
 [ext_resource type="Script" uid="uid://dvanpuw60xe4m" path="res://TesteRefatorado/Scene/active_skill_controller.gd" id="18_dglqg"]
 [ext_resource type="Script" uid="uid://bnk4f22k3ajl7" path="res://TesteRefatorado/Skill/active_skill.gd" id="19_22d3y"]
 [ext_resource type="Script" uid="uid://c2w5amv7bcsgj" path="res://TesteRefatorado/Scene/air_combo_controller.gd" id="air_ctrl"]
-[ext_resource type="PackedScene" uid="uid://dp6aw5n6hhl4r" path="res://TesteRefatorado/Enemy/Enemy.tscn" id="cmb_enemy"]
+[ext_resource type="Script" uid="uid://dcxogekufr37k" path="res://TesteRefatorado/Combat/attack_coordinator.gd" id="attack_coordinator"]
 [ext_resource type="Script" uid="uid://5mqhw4r2v7dp" path="res://TesteRefatorado/Combat/health_component.gd" id="cmb_health"]
 [ext_resource type="Script" uid="uid://d1kpp1kr34lhf" path="res://TesteRefatorado/Combat/combat_hud.gd" id="cmb_hud"]
 [ext_resource type="PackedScene" path="res://TesteRefatorado/Combat/hurt_box.tscn" id="cmb_hurtbox"]
 [ext_resource type="Script" uid="uid://gcr65c1w6mud" path="res://TesteRefatorado/Combat/player_combat.gd" id="cmb_pcombat"]
 [ext_resource type="Script" uid="uid://l4233j3oyd7n" path="res://TesteRefatorado/Scene/dash_controller.gd" id="dash_ctrl"]
-[ext_resource type="Environment" uid="uid://bdbfyah007wsl" path="res://TesteRefatorado/Environment/dusk_environment.tres" id="env_dusk"]
-[ext_resource type="Material" path="res://TesteRefatorado/Environment/ground_stone.tres" id="env_ground"]
-[ext_resource type="Script" uid="uid://duwvnu00p7mty" path="res://TesteRefatorado/Scene/guard_controller.gd" id="guard_ctrl"]
-
-[ext_resource type="Script" path="res://TesteRefatorado/Waves/wave_director.gd" id="wave_director"]
-[ext_resource type="Script" path="res://TesteRefatorado/Waves/wave_definition.gd" id="wave_definition"]
-[ext_resource type="PackedScene" path="res://TesteRefatorado/Enemy/penguin.tscn" id="penguin"]
 [ext_resource type="PackedScene" path="res://TesteRefatorado/Enemy/fox.tscn" id="fox"]
+[ext_resource type="Script" uid="uid://duwvnu00p7mty" path="res://TesteRefatorado/Scene/guard_controller.gd" id="guard_ctrl"]
+[ext_resource type="Material" path="res://TesteRefatorado/Visuals/katana_toon.tres" id="katana_toon"]
+[ext_resource type="Script" uid="uid://8o4hccrtojh6" path="res://TesteRefatorado/Musou/musou_controller.gd" id="musou"]
+[ext_resource type="PackedScene" path="res://TesteRefatorado/Arena/NeonCityArena.tscn" id="neon_arena"]
+[ext_resource type="PackedScene" path="res://TesteRefatorado/Enemy/penguin.tscn" id="penguin"]
+[ext_resource type="Material" uid="uid://baapexpn4dfh4" path="res://TesteRefatorado/Visuals/player_toon.tres" id="player_toon"]
 [ext_resource type="PackedScene" path="res://TesteRefatorado/Enemy/red_panda.tscn" id="red_panda"]
 [ext_resource type="Resource" path="res://TesteRefatorado/Waves/Definitions/wave_01.tres" id="wave_1"]
 [ext_resource type="Resource" path="res://TesteRefatorado/Waves/Definitions/wave_02.tres" id="wave_2"]
 [ext_resource type="Resource" path="res://TesteRefatorado/Waves/Definitions/wave_03.tres" id="wave_3"]
 [ext_resource type="Resource" path="res://TesteRefatorado/Waves/Definitions/wave_04.tres" id="wave_4"]
-
-[ext_resource type="Script" path="res://TesteRefatorado/Combat/attack_coordinator.gd" id="attack_coordinator"]
-
-[ext_resource type="Script" path="res://TesteRefatorado/Musou/musou_controller.gd" id="musou"]
-[ext_resource type="Material" path="res://TesteRefatorado/Visuals/player_toon.tres" id="player_toon"]
-[ext_resource type="Material" path="res://TesteRefatorado/Visuals/katana_toon.tres" id="katana_toon"]
-
-[ext_resource type="PackedScene" path="res://TesteRefatorado/Arena/NeonCityArena.tscn" id="neon_arena"]
+[ext_resource type="Script" uid="uid://doop06dvktoj8" path="res://TesteRefatorado/Waves/wave_definition.gd" id="wave_definition"]
+[ext_resource type="Script" uid="uid://bfrfwk1awhra0" path="res://TesteRefatorado/Waves/wave_director.gd" id="wave_director"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cr77r"]
 
@@ -254,34 +247,15 @@ radius = 0.07
 radius = 0.45
 height = 1.9
 
-[sub_resource type="StandardMaterial3D" id="Mat_red"]
-albedo_color = Color(0.72, 0.07, 0.05, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="Mat_black"]
-albedo_color = Color(0.06, 0.05, 0.06, 1)
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.4, 0.4, 0.43, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_lamp"]
-albedo_color = Color(1, 0.75, 0.4, 1)
-emission_enabled = true
-emission = Color(1, 0.6, 0.25, 1)
-emission_energy_multiplier = 3.0
-
 [node name="TestScene" type="Node3D" unique_id=1822450215]
 
-[node name="NeonCityArena" parent="." instance=ExtResource("neon_arena")]
+[node name="NeonCityArena" parent="." unique_id=1806533596 instance=ExtResource("neon_arena")]
 
-[node name="AttackCoordinator" type="Node" parent="."]
+[node name="AttackCoordinator" type="Node" parent="." unique_id=1281858964]
 script = ExtResource("attack_coordinator")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1361046987]
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("1_ikq1s")
 jump_states = {
 "air_jump": ExtResource("6_6mv87"),
@@ -341,8 +315,8 @@ bone_idx = 17
 
 [node name="antique_katana_01" type="MeshInstance3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana" unique_id=802148240]
 transform = Transform3D(0.3375262, -0.4637179, -0.8191721, -0.023656853, 0.86578697, -0.49985373, 0.9410188, 0.1880922, 0.28125542, -0.118661165, 0.1362499, 0.011631489)
-mesh = SubResource("ArrayMesh_48lir")
 material_override = ExtResource("katana_toon")
+mesh = SubResource("ArrayMesh_48lir")
 
 [node name="HitBox" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/antique_katana_01" unique_id=177115503 instance=ExtResource("14_ygfdl")]
 transform = Transform3D(1.0000001, 0, 0, 0, 1.6727058, 0, 0, 0, 3.841875, 0, 0, 0)
@@ -354,10 +328,10 @@ shape = SubResource("ConvexPolygonShape3D_e8642")
 
 [node name="SkillsContainer" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana" unique_id=102526432 node_paths=PackedStringArray("active_skills", "air_skills", "heavy_ground_skill", "heavy_air_skill")]
 script = ExtResource("14_ndvwk")
-heavy_ground_skill = NodePath("HeavyLauncher")
-heavy_air_skill = NodePath("HeavySlam")
 active_skills = [NodePath("ActiveSkill_1"), NodePath("ActiveSkill_2"), NodePath("ActiveSkill_3")]
 air_skills = [NodePath("AirSkill_1"), NodePath("AirSkill_2"), NodePath("AirSkill_3")]
+heavy_ground_skill = NodePath("HeavyLauncher")
+heavy_air_skill = NodePath("HeavySlam")
 
 [node name="ActiveSkill_1" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1690275044 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -365,31 +339,19 @@ animation_name = &"Spike/Right_Hand_Sword_Slash"
 windup_duration = 0.07
 delivery_duration = 0.23
 recovery_duration = 0.15
+animation_start_offset = 0.25
+animation_delivery_start = 0.45
+animation_delivery_end = 0.7
+animation_end_offset = 1.35
+dash_delay = 0.02
+dash_duration = 0.12
 knockback = 3.5
 stagger_duration = 0.45
-vfx = NodePath("../GPUTrail3D")
-
-animation_start_offset = 0.25
-
-playback_speed = 1.0
-
-hit_delay = 0.015
-
 hit_stop = 0.035
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
+hit_delay = 0.015
 vfx_delay = 0.015
-
-vfx_duration = 0.21500000000000002
-
-animation_delivery_start = 0.45
-
-animation_delivery_end = 0.7
-
-animation_end_offset = 1.35
+vfx_duration = 0.215
+vfx = NodePath("../GPUTrail3D")
 
 [node name="ActiveSkill_2" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1342802571 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -397,31 +359,19 @@ animation_name = &"Spike/Charged_Slash"
 windup_duration = 0.07
 delivery_duration = 0.25
 recovery_duration = 0.16
+animation_start_offset = 0.85
+animation_delivery_start = 1.04
+animation_delivery_end = 1.34
+animation_end_offset = 1.8
+dash_delay = 0.02
+dash_duration = 0.12
 damage = 14.0
 stagger_duration = 0.6
-vfx = NodePath("../GPUTrail3D")
-
-animation_start_offset = 0.85
-
-playback_speed = 1.0
-
-hit_delay = 0.015
-
 hit_stop = 0.035
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
+hit_delay = 0.015
 vfx_delay = 0.015
-
 vfx_duration = 0.235
-
-animation_delivery_start = 1.04
-
-animation_delivery_end = 1.34
-
-animation_end_offset = 1.8
+vfx = NodePath("../GPUTrail3D")
 
 [node name="ActiveSkill_3" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1662291546 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -429,33 +379,19 @@ animation_name = &"Spike/Attack"
 windup_duration = 0.09
 delivery_duration = 0.25
 recovery_duration = 0.2
-damage = 20.0
-knockup = 0.0
-vfx = NodePath("../GPUTrail3D")
-
 animation_start_offset = 0.65
-
-playback_speed = 1.0
-
-hit_delay = 0.015
-
-hit_stop = 0.045
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
-vfx_delay = 0.015
-
-vfx_duration = 0.235
-
-knockback = 6.0
-
 animation_delivery_start = 0.98
-
 animation_delivery_end = 1.2
-
 animation_end_offset = 1.65
+dash_delay = 0.02
+dash_duration = 0.12
+damage = 20.0
+knockback = 6.0
+hit_stop = 0.045
+hit_delay = 0.015
+vfx_delay = 0.015
+vfx_duration = 0.235
+vfx = NodePath("../GPUTrail3D")
 
 [node name="AirSkill_1" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1710000001 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -464,26 +400,19 @@ windup_duration = 0.06
 delivery_duration = 0.22
 recovery_duration = 0.14
 animation_start_offset = 0.25
+animation_delivery_start = 0.45
+animation_delivery_end = 0.7
+animation_end_offset = 1.35
+dash_delay = 0.02
+dash_duration = 0.12
 damage = 7.0
 knockback = 2.0
 stagger_duration = 0.6
 hit_stop = 0.035
 hit_delay = 0.015
 vfx_delay = 0.015
-vfx_duration = 0.20500000000000002
+vfx_duration = 0.205
 vfx = NodePath("../GPUTrail3D")
-
-playback_speed = 1.0
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
-animation_delivery_start = 0.45
-
-animation_delivery_end = 0.7
-
-animation_end_offset = 1.35
 
 [node name="AirSkill_2" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1710000002 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -492,26 +421,19 @@ windup_duration = 0.06
 delivery_duration = 0.24
 recovery_duration = 0.15
 animation_start_offset = 0.85
+animation_delivery_start = 1.04
+animation_delivery_end = 1.34
+animation_end_offset = 1.8
+dash_delay = 0.02
+dash_duration = 0.12
 damage = 9.0
 knockback = 2.0
 stagger_duration = 0.6
 hit_stop = 0.035
 hit_delay = 0.015
 vfx_delay = 0.015
-vfx_duration = 0.22499999999999998
+vfx_duration = 0.225
 vfx = NodePath("../GPUTrail3D")
-
-playback_speed = 1.0
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
-animation_delivery_start = 1.04
-
-animation_delivery_end = 1.34
-
-animation_end_offset = 1.8
 
 [node name="AirSkill_3" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1710000003 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
@@ -520,86 +442,67 @@ windup_duration = 0.08
 delivery_duration = 0.28
 recovery_duration = 0.19
 animation_start_offset = 0.65
+animation_delivery_start = 0.98
+animation_delivery_end = 1.2
+animation_end_offset = 1.65
+dash_delay = 0.02
+dash_duration = 0.12
 damage = 18.0
 knockback = 2.5
 stagger_duration = 0.6
-hit_stop = 0.06
 hit_delay = 0.015
 slam = true
 vfx_delay = 0.015
+vfx_duration = 0.265
 vfx = NodePath("../GPUTrail3D")
 
-playback_speed = 1.0
-
-dash_delay = 0.02
-
-dash_duration = 0.12
-
-vfx_duration = 0.265
-
-animation_delivery_start = 0.98
-
-animation_delivery_end = 1.2
-
-animation_end_offset = 1.65
-
-[node name="HeavyLauncher" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" node_paths=PackedStringArray("vfx")]
+[node name="HeavyLauncher" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1273133344 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
 animation_name = &"Spike/Charged_Upward_Slash"
 windup_duration = 0.13
 delivery_duration = 0.3
 recovery_duration = 0.22
 animation_start_offset = 0.72
-playback_speed = 1.0
-damage = 22.0
-is_heavy = true
-posture_damage = 35.0
-knockup = 12.0
-knockback = 2.0
-stagger_duration = 0.65
-hit_delay = 0.015
-hit_stop = 0.055
-slam = false
+animation_delivery_start = 0.92
+animation_delivery_end = 1.32
+animation_end_offset = 1.7
 dash_delay = 0.03
 dash_duration = 0.12
+is_heavy = true
+posture_damage = 35.0
+damage = 22.0
+knockback = 2.0
+knockup = 12.0
+stagger_duration = 0.65
+hit_stop = 0.055
+hit_delay = 0.015
 vfx_delay = 0.015
 vfx_duration = 0.285
 vfx = NodePath("../GPUTrail3D")
 
-animation_delivery_start = 0.92
-
-animation_delivery_end = 1.32
-
-animation_end_offset = 1.7
-
-[node name="HeavySlam" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" node_paths=PackedStringArray("vfx")]
+[node name="HeavySlam" type="Node3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=299581059 node_paths=PackedStringArray("vfx")]
 script = ExtResource("19_22d3y")
 animation_name = &"Spike/Attack"
 windup_duration = 0.13
 delivery_duration = 0.3
 recovery_duration = 0.22
 animation_start_offset = 0.65
-playback_speed = 1.0
-damage = 22.0
-is_heavy = true
-posture_damage = 35.0
-knockup = 0.0
-knockback = 2.0
-stagger_duration = 0.65
-hit_delay = 0.015
-hit_stop = 0.055
-slam = true
+animation_delivery_start = 0.98
+animation_delivery_end = 1.2
+animation_end_offset = 1.65
 dash_delay = 0.03
 dash_duration = 0.12
+is_heavy = true
+posture_damage = 35.0
+damage = 22.0
+knockback = 2.0
+stagger_duration = 0.65
+hit_stop = 0.055
+hit_delay = 0.015
+slam = true
 vfx_delay = 0.015
 vfx_duration = 0.285
 vfx = NodePath("../GPUTrail3D")
-
-animation_delivery_start = 0.98
-
-animation_delivery_end = 1.2
-
-animation_end_offset = 1.65
 
 [node name="GPUTrail3D" type="GPUParticles3D" parent="Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/SkillsContainer" unique_id=1880832745]
 transform = Transform3D(1.4178147, -0.012015536, -0.06653594, 0.061509073, 0.31362087, 0.06827742, 0.0956538, -0.023572728, 0.9423096, -0.31478047, 0.40797406, 0.120706975)
@@ -697,7 +600,7 @@ script = ExtResource("air_ctrl")
 [node name="GuardController" type="Node" parent="Player" unique_id=1700000003]
 script = ExtResource("guard_ctrl")
 
-[node name="MusouController" type="Node" parent="Player"]
+[node name="MusouController" type="Node" parent="Player" unique_id=200204261]
 script = ExtResource("musou")
 
 [node name="CombatHUD" type="CanvasLayer" parent="." unique_id=1491815324 node_paths=PackedStringArray("player_health", "player_combat", "hit_box", "air_combo")]
@@ -707,7 +610,7 @@ player_combat = NodePath("../Player/PlayerCombat")
 hit_box = NodePath("../Player/MeshRoot/SpikePrototipo/target_character/Skeleton3D/katana/antique_katana_01/HitBox")
 air_combo = NodePath("../Player/AirComboController")
 
-[node name="WaveDirector" type="Node3D" parent="." node_paths=PackedStringArray("spawn_points", "player")]
+[node name="WaveDirector" type="Node3D" parent="." unique_id=114375181 node_paths=PackedStringArray("spawn_points", "player")]
 script = ExtResource("wave_director")
 waves = Array[ExtResource("wave_definition")]([ExtResource("wave_1"), ExtResource("wave_2"), ExtResource("wave_3"), ExtResource("wave_4")])
 penguin_scene = ExtResource("penguin")
@@ -716,31 +619,31 @@ red_panda_scene = ExtResource("red_panda")
 spawn_points = NodePath("../SpawnPoints")
 player = NodePath("../Player")
 
-[node name="SpawnPoints" type="Node3D" parent="."]
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=1039030327]
 
-[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(-12, 0.6, 4)
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints" unique_id=107896735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.6, 4)
 
-[node name="Spawn2" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(12, 0.6, 4)
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints" unique_id=1239378613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.6, 4)
 
-[node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(-10, 0.6, 15)
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints" unique_id=259833886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.6, 15)
 
-[node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(10, 0.6, 15)
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints" unique_id=37776496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.6, 15)
 
-[node name="Spawn5" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(-6, 0.6, -10)
+[node name="Spawn5" type="Marker3D" parent="SpawnPoints" unique_id=1663663682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.6, -10)
 
-[node name="Spawn6" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(6, 0.6, -10)
+[node name="Spawn6" type="Marker3D" parent="SpawnPoints" unique_id=545764495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, -10)
 
-[node name="Spawn7" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(0, 0.6, 20)
+[node name="Spawn7" type="Marker3D" parent="SpawnPoints" unique_id=1826726153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 20)
 
-[node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
-position = Vector3(0, 0.6, -14)
+[node name="Spawn8" type="Marker3D" parent="SpawnPoints" unique_id=185289747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -14)
 
 [connection signal="pressed_jump" from="Player" to="Player/MovementController" method="_jump"]
 [connection signal="pressed_jump" from="Player" to="Player/AnimationController" method="_jump"]

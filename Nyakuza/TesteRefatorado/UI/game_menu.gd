@@ -219,7 +219,7 @@ func show_result(won: bool, kos: int, max_combo: int, damage_taken: float, damag
 	subtitle.show()
 	subtitle.text = "%d KOs    |    COMBO MÁXIMO: %d" % [kos, max_combo]
 	_text("Dano tomado: %.1f HP    |    Dano dado: %.1f HP" % [damage_taken, damage_dealt])
-	_text("Cookie caiu. A noite é sua." if won else "Spike caiu. Tente uma nova investida.")
+	_text("Cookie caiu. Vingança Concluida." if won else "Spike morreu.")
 	_button("JOGAR NOVAMENTE →", func(): _change_scene(replay_scene), true).grab_focus()
 	_button("CONTROLES", func(): show_controls(func(): show_result(won, kos, max_combo, damage_taken, damage_dealt)))
 	_button("MENU PRINCIPAL", func(): _change_scene(MAIN))
