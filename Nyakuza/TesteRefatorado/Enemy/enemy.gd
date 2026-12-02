@@ -482,6 +482,8 @@ func _on_hit_received(hit : HitData) -> void:
 	var hp_before := health.current_health
 	var damage := incoming_damage(hit)
 	health.take_damage(damage)
+	if is_instance_valid(last_attacker) and last_attacker is Player:
+		(last_attacker as Player).damage_dealt += hp_before - health.current_health
 	if health.current_health < hp_before:
 		if hit.grants_musou: GameplaySFX.play_at(self, "hit")
 		CombatVFX.get_manager(get_tree()).blood_hit(self, global_position + Vector3.UP * bar_height * .48, hit.direction, hit.is_heavy)
@@ -571,7 +573,10 @@ func _slam_impact() -> void:
 	GameplaySFX.play_at(self, "concrete")
 	_shockwave_damage_neighbors()
 	DamagePopup.spawn(get_tree(), global_position + Vector3(0.0, 2.2, 0.0), str(int(slam_impact_damage)), Color(1.0, 0.55, 0.2), 1.2)
+	var before_impact := health.current_health
 	health.take_damage(slam_impact_damage)
+	if is_instance_valid(last_attacker) and last_attacker is Player:
+		(last_attacker as Player).damage_dealt += before_impact - health.current_health
 	_flash(Color(1.0, 0.7, 0.3, 0.9), 0.25)
 	_update_health_bar()
 	if health.is_dead:

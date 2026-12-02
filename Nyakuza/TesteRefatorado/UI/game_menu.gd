@@ -207,18 +207,21 @@ func show_controls(back: Callable) -> void:
 			grid.add_child(label)
 	_button("← VOLTAR", back, true).grab_focus()
 
-func show_result(won: bool, kos: int) -> void:
+func show_result(won: bool, kos: int, max_combo: int, damage_taken: float, damage_dealt: float) -> void:
 	result = "victory" if won else "defeat"
 	screen.show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_clear()
-	title.text = "CIDADE LIBERADA" if won else "FIM DE PARTIDA"
+	title.remove_theme_font_override("font")
+	title.add_theme_font_size_override("font_size", 48)
+	title.text = "VINGANÇA CONCLUÍDA" if won else "FIM DE PARTIDA"
 	subtitle.show()
-	subtitle.text = "%d KOs" % kos
+	subtitle.text = "%d KOs    |    COMBO MÁXIMO: %d" % [kos, max_combo]
+	_text("Dano tomado: %.1f HP    |    Dano dado: %.1f HP" % [damage_taken, damage_dealt])
 	_text("Cookie caiu. A noite é sua." if won else "Spike caiu. Tente uma nova investida.")
 	_button("JOGAR NOVAMENTE →", func(): _change_scene(replay_scene), true).grab_focus()
-	_button("CONTROLES", func(): show_controls(func(): show_result(won, kos)))
+	_button("CONTROLES", func(): show_controls(func(): show_result(won, kos, max_combo, damage_taken, damage_dealt)))
 	_button("MENU PRINCIPAL", func(): _change_scene(MAIN))
 
 func _input(event: InputEvent) -> void:

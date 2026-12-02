@@ -27,6 +27,7 @@ var god_label : Label
 var vignette_tween : Tween
 var enemy_timer : float = 0.0
 var combo_label : Label
+var max_combo: int = 0
 var combo_count : int = 0
 var combo_left : float = 0.0
 var director: WaveDirector
@@ -284,6 +285,7 @@ func _update_god_label() -> void:
 func _on_hit_landed(_hit : HitData, _hurt : CombatHurtBox) -> void:
 	if _hurt.team == CombatHurtBox.Team.BREAKABLE: return
 	combo_count += 1
+	max_combo = maxi(max_combo, combo_count)
 	combo_left = 2.0
 	var in_air := air_combo != null and air_combo.is_active()
 	combo_label.text = "%s%d HIT%s" % ["AR  " if in_air else "", combo_count, "S" if combo_count > 1 else ""]

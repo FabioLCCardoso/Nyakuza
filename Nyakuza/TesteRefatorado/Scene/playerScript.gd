@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name Player
 
+var damage_dealt: float = 0.0
+
 signal pressed_primary_fire
 signal pressed_heavy_fire
 signal pressed_jump(jump_state : JumpState)

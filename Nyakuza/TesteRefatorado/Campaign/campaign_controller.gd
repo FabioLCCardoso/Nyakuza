@@ -184,14 +184,14 @@ func _boss_defeated(_enemy: Enemy) -> void:
 	_refresh_objective()
 	await get_tree().create_timer(3.0, false).timeout
 	if stage == Stage.VICTORY:
-		menu.show_result(true, director.kos)
+		menu.show_result(true, director.kos, $CombatHUD.max_combo, $CombatHUD.player_health.damage_taken, player.damage_dealt)
 
 func _on_player_died() -> void:
 	if stage == Stage.VICTORY: return
 	stage = Stage.DEFEAT
 	$CombatHUD.death_panel.hide()
 	_refresh_objective()
-	menu.show_result(false, director.kos)
+	menu.show_result(false, director.kos, $CombatHUD.max_combo, $CombatHUD.player_health.damage_taken, player.damage_dealt)
 
 func navigation_target() -> Vector3:
 	# Depois da saída, orienta até o gatilho seguinte sem mandar voltar.
