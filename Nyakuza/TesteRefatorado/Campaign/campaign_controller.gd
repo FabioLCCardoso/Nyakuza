@@ -3,10 +3,11 @@ class_name CityCampaign
 signal district_started(index: int)
 signal district_cleared(index: int)
 signal campaign_finished
-enum Stage { COMBAT, TRAVEL, BOSS, VICTORY, DEFEAT }
+enum Stage { COMBAT, TRAVEL, BOSS, VICTORY, DEFEAT, TUTORIAL }
 @export var area_1_waves: Array[WaveDefinition] = []
 @export var area_2_waves: Array[WaveDefinition] = []
 @export var area_3_waves: Array[WaveDefinition] = []
+@export var enable_tutorial := true
 @export var boss_practice := false
 @export var boss_scene: PackedScene = preload("res://TesteRefatorado/Enemy/Boss/Cookie.tscn")
 @export var heal_between_areas: float = 30.0
@@ -49,6 +50,8 @@ func _ready() -> void:
 		player.reset_physics_interpolation()
 		menu.replay_scene = scene_file_path
 		_start_district(3)
+	elif enable_tutorial:
+		_start_tutorial()
 	else:
 		_start_district(0)
 
@@ -207,6 +210,8 @@ func _refresh_objective() -> void:
 	if objective==null:return
 	compass.clear_destination()
 	match stage:
+		Stage.TUTORIAL:
+			objective.text = "TREINO DE COMBATE"
 		Stage.COMBAT:
 			if director.phase==WaveDirector.Phase.WAITING:
 				objective.text="PRÓXIMA ONDA · %ds" % ceili(director.countdown)
@@ -221,3 +226,92 @@ func _refresh_objective() -> void:
 			if is_instance_valid(boss) and not boss.is_dead():compass.set_destination(boss.global_position,GameMenu.PINK)
 		Stage.VICTORY:objective.text="CONCLUÍDO"
 		Stage.DEFEAT:objective.text="DERROTA"
+
+var trainees: Array[Enemy] = []
+var lesson := 0
+var chain := 0
+var was_invincible := false
+var guide := Label.new()
+var training_air: AirComboController
+const LESSONS := [
+	"Ataques básicos: acerte os três cortes em sequência.\nMouse esquerdo ×3   /   □ ×3",
+	"Faça uma esquiva.\nQ   /   ○",
+	"Lance um inimigo com o ataque pesado.\nMouse direito   /   △",
+	"Siga o inimigo enquanto ele está no ar.\nQ   /   ○   •   Se ele cair, lance de novo.",
+	"Acerte dois cortes leves na mesma perseguição aérea.\nMouse esquerdo ×2   /   □ ×2   •   Se cair, lance e siga de novo.",
+	"Treino concluído! Agora derrote os dois adversários."
+]
+
+func _start_tutorial() -> void:
+	stage = Stage.TUTORIAL
+	route.activate_district(0)
+	var hud := $CombatHUD as CombatHUD
+	training_air = hud.air_combo
+	was_invincible = hud.player_health.invincible
+	hud.player_health.invincible = true
+	hud.hit_box.hit_landed.connect(_training_hit)
+	player.get_node("DashController").dash_started.connect(_training_dash)
+	training_air.air_combo_started.connect(_training_follow)
+	training_air.air_combo_ended.connect(_training_drop)
+	for i in 2:
+		var enemy := preload("res://TesteRefatorado/Enemy/red_panda.tscn").instantiate() as Enemy
+		enemy.position = route.center(0) + Vector3(-2.5 if i == 0 else 2.5, 0.6, 2)
+		add_child(enemy)
+		enemy.health.tutorial_floor = 1.0
+		trainees.append(enemy)
+		enemy.died.connect(_training_ko)
+	objective_panel.get_parent().add_child(guide)
+	guide.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	guide.offset_top = 78
+	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide.add_theme_font_size_override("font_size", 20)
+	guide.add_theme_constant_override("outline_size", 6)
+	_training_prompt()
+
+func _training_prompt() -> void:
+	guide.text = LESSONS[lesson]
+	if lesson == 0 or lesson == 4:
+		guide.text += "   [%d/%d]" % [chain, 3 if lesson == 0 else 2]
+
+func _training_hit(hit: HitData, hurt: CombatHurtBox) -> void:
+	if stage != Stage.TUTORIAL or not trainees.has(hurt.get_parent()): return
+	var skills := training_air.skills_container
+	if lesson == 0 or lesson == 4:
+		var aerial := lesson == 4
+		if aerial != training_air.is_active(): return
+		var sequence := skills.air_skills if aerial else skills.active_skills
+		var index := sequence.find(skills.current_active_skill)
+		if index == 0: chain = 1
+		elif index == chain and chain > 0: chain += 1
+		elif index != chain - 1: chain = 0
+		if chain == (2 if aerial else 3):
+			lesson += 1
+			chain = 0
+			if lesson == 5:
+				for enemy in trainees: enemy.health.tutorial_floor = 0.0
+	elif lesson == 2 and hit.knockup > 0 and (hurt.get_parent() as Enemy).is_juggleable():
+		lesson = 3
+	_training_prompt()
+
+func _training_dash(_direction: Vector3) -> void:
+	if stage == Stage.TUTORIAL and lesson == 1:
+		lesson = 2
+		_training_prompt()
+
+func _training_follow() -> void:
+	if stage == Stage.TUTORIAL and lesson == 3:
+		lesson = 4
+		_training_prompt()
+
+func _training_drop() -> void:
+	if stage == Stage.TUTORIAL and lesson == 4:
+		chain = 0
+		_training_prompt()
+
+func _training_ko(enemy: Enemy) -> void:
+	trainees.erase(enemy)
+	if trainees.is_empty():
+		$CombatHUD.player_health.invincible = was_invincible
+		guide.queue_free()
+		_start_district.call_deferred(0)

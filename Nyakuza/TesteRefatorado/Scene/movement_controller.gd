@@ -12,7 +12,7 @@ var velocity: Vector3
 var acceleration : float
 var speed : float
 var cam_rotation: float = 0
-var player_init_rotation : float
+var attack_yaw := 0.0
 var dash_timer: Timer
 var dash_velocity: Vector3
 var tween: Tween
@@ -34,7 +34,8 @@ func _physics_process(delta):
 		player.move_and_slide()
 		# continua virando o corpo para 'direction' (o AirComboController aponta pro alvo)
 		var forced_rotation = atan2(direction.x, direction.z) - player.rotation.y
-		mesh_root.rotation.y = lerp_angle(mesh_root.rotation.y, forced_rotation, rotation_speed * delta)
+		if direction.length_squared() > 0.0001:
+			mesh_root.rotation.y = lerp_angle(mesh_root.rotation.y, forced_rotation, rotation_speed * delta)
 		return
 	
 	velocity.x = speed * direction.limit_length(1.0).x
@@ -51,10 +52,10 @@ func _physics_process(delta):
 	elif player.is_attacking: 
 		velocity.x = 0
 		velocity.z = 0
-	else :
-		var target_rotation = atan2(direction.x, direction.z) - player_init_rotation
-		mesh_root.rotation.y = lerp_angle(mesh_root.rotation.y, target_rotation, rotation_speed * delta)
-	
+	if not player.is_attacking and not evading:
+		var heading := _heading() - player.rotation.y
+		mesh_root.rotation.y = lerp_angle(mesh_root.rotation.y, heading, 1.0 - exp(-rotation_speed * delta))
+
 	if not player.is_on_floor():
 		if velocity.y >= 0:
 			velocity.y -= jump_gravity * delta
@@ -68,9 +69,10 @@ func _physics_process(delta):
 	player.move_and_slide()
 	_tick_steps(delta)
 	
-	var target_rotation = atan2(direction.x, direction.z) - player.rotation.y
-	mesh_root.rotation.y = lerp_angle(mesh_root.rotation.y, target_rotation, rotation_speed * delta)
-	
+
+# Forward input is +Z in this project's camera-relative input map.
+func _heading() -> float:
+	return atan2(direction.x, direction.z) if direction.length_squared() > 0.0001 else cam_rotation
 
 func _jump(jump_state : JumpState):
 	
@@ -112,8 +114,7 @@ func dash(_velocity: Vector3, duration: float, delay: float):
 		return   # esse dash foi cancelado/trocado (outro golpe ou esquiva) durante o delay
 	evading = false
 	dash_timer.start(duration)
-	var rotation: float = atan2(direction.x, direction.z)
-	dash_velocity = _velocity.rotated(Vector3.UP, rotation)
+	dash_velocity = _velocity.rotated(Vector3.UP, attack_yaw)
 
 ## Esquiva: impulso instantaneo e fixo, ignora input e o dash do golpe que estava pendente.
 func evade(_velocity: Vector3, duration: float):
@@ -151,7 +152,8 @@ func force_rotate_mesh():
 		tween.kill()
 	
 	var target_rotation : Vector3 = mesh_root.rotation
-	target_rotation.y = lerp_angle(mesh_root.rotation.y, atan2(direction.x, direction.z) - player_init_rotation, 1)
+	attack_yaw = _heading()
+	target_rotation.y = mesh_root.rotation.y + angle_difference(mesh_root.rotation.y, attack_yaw - player.rotation.y)
 	
 	tween = create_tween()
 	tween.tween_property(mesh_root, "rotation", target_rotation, 0.1)

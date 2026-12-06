@@ -10,6 +10,9 @@ var content: VBoxContainer
 var title: Label
 var subtitle: Label
 var controls_visible: bool = false
+@export_range(0, 30) var replay_delay_seconds := 5.0
+var replay_unlock_ms := 0
+var replay_button: Button
 var result: String = ""
 var changing: bool = false
 var controls_return: Callable
@@ -208,6 +211,8 @@ func show_controls(back: Callable) -> void:
 	_button("← VOLTAR", back, true).grab_focus()
 
 func show_result(won: bool, kos: int, max_combo: int, damage_taken: float, damage_dealt: float) -> void:
+	if result.is_empty():
+		replay_unlock_ms = Time.get_ticks_msec() + int(replay_delay_seconds * 1000)
 	result = "victory" if won else "defeat"
 	screen.show()
 	get_tree().paused = true
@@ -220,9 +225,29 @@ func show_result(won: bool, kos: int, max_combo: int, damage_taken: float, damag
 	subtitle.text = "%d KOs    |    COMBO MÁXIMO: %d" % [kos, max_combo]
 	_text("Dano tomado: %.1f HP    |    Dano dado: %.1f HP" % [damage_taken, damage_dealt])
 	_text("Cookie caiu. Vingança Concluida." if won else "Spike morreu.")
-	_button("JOGAR NOVAMENTE →", func(): _change_scene(replay_scene), true).grab_focus()
+	replay_button = _button("JOGAR NOVAMENTE →", _replay, true)
+	replay_button.disabled = true
+	_update_replay()
 	_button("CONTROLES", func(): show_controls(func(): show_result(won, kos, max_combo, damage_taken, damage_dealt)))
 	_button("MENU PRINCIPAL", func(): _change_scene(MAIN))
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(replay_button) and replay_button.is_inside_tree() and replay_button.disabled:
+		_update_replay()
+
+func _update_replay() -> void:
+	var left := replay_unlock_ms - Time.get_ticks_msec()
+	if left > 0:
+		replay_button.text = "JOGAR NOVAMENTE (%ds)" % ceili(left / 1000.0)
+	elif not Input.is_action_pressed("ui_accept") and not Input.is_action_pressed("jump") and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		replay_button.disabled = false
+		replay_button.text = "JOGAR NOVAMENTE →"
+		if get_viewport().gui_get_focus_owner() == null:
+			replay_button.grab_focus()
+
+func _replay() -> void:
+	if Time.get_ticks_msec() >= replay_unlock_ms and not replay_button.disabled:
+		_change_scene(replay_scene)
 
 func _input(event: InputEvent) -> void:
 	# B tambem e ui_cancel, mas durante o jogo precisa continuar sendo dash.

@@ -21,6 +21,8 @@ var hp_trail : ColorRect
 var hp_fill : ColorRect
 var hp_text : Label
 var enemies_label : Label
+@export var low_health_hp := 25.0
+var low_health_overlay: TextureRect
 var vignette : TextureRect
 var death_panel : Control
 var god_label : Label
@@ -102,6 +104,8 @@ func _build_ui() -> void:
 	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vignette.modulate.a = 0.0
+	low_health_overlay = vignette.duplicate() as TextureRect
+	root.add_child(low_health_overlay)
 	root.add_child(vignette)
 
 	# Barra de vida (canto inferior esquerdo)
@@ -259,6 +263,7 @@ func _build_ui() -> void:
 	death_panel.add_child(small)
 
 func _on_health_changed(current : float, maximum : float) -> void:
+	low_health_overlay.modulate.a = 0.8 * clampf(1.0 - current / maxf(low_health_hp, 0.01), 0.0, 1.0)
 	var ratio := current / maximum if maximum > 0.0 else 0.0
 	hp_text.text = "%d / %d" % [ceili(current), int(maximum)]
 	hp_fill.anchor_right = ratio

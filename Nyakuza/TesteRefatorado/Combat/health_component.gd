@@ -11,6 +11,7 @@ signal died
 ## Quando true, take_damage() nao faz nada (usado pelo "god mode" para gravar o teaser).
 @export var invincible : bool = false
 
+var tutorial_floor := 0.0
 var current_health : float = -1.0
 var damage_taken: float = 0.0
 var is_dead : bool = false
@@ -25,7 +26,7 @@ func take_damage(amount : float) -> void:
 	if is_dead or invincible or amount <= 0.0:
 		return
 	var previous := current_health
-	current_health = clampf(current_health - amount, 0.0, max_health)
+	current_health = clampf(current_health - amount, tutorial_floor, max_health)
 	damage_taken += previous - current_health
 	damaged.emit(amount)
 	health_changed.emit(current_health, max_health)

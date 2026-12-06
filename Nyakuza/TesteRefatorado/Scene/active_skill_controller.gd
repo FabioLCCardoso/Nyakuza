@@ -78,7 +78,7 @@ func start_attack(heavy: bool = false):
 	player.is_attacking = true
 	
 	# cada golpe do combo sai na direcao do input atual e gruda no inimigo mais perto
-	if player.is_movement_ongoing():
+	if air_combo == null or not air_combo.is_active():
 		movement_controller.direction = player.movement_direction.rotated(Vector3.UP, movement_controller.cam_rotation)
 	if player_combat != null:
 		player_combat.aim_assist()
@@ -110,6 +110,7 @@ func _on_completed_recovery():
 	if air_combo != null and air_combo.is_active():
 		return   # no combo aereo quem segura o player no ar e o AirComboController
 	player.is_attacking = false
+	player.refresh_movement_input()
 	if last_movement_state != null:
 		movement_controller._on_set_movement_state(last_movement_state)
 		camera_controller.set_fov(last_movement_state.camera_fov)

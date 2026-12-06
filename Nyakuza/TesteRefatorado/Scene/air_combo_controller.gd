@@ -231,21 +231,13 @@ func _process_rise(delta : float) -> void:
 			AfterImage.spawn(get_tree(), ghost_sources, afterimage_color, 0.3)
 
 func _process_hover(delta : float) -> void:
-	# O relogio de "sem atacar" so corre entre golpes.
-	if state == State.HOVER and skills_container.attack_state == ActiveSkill.State.READY:
-		air_timer -= delta
-		if air_timer <= 0.0:
-			end_air_combo()
-			return
+	air_timer -= delta
+	if air_timer <= 0.0:
+		end_air_combo()
+		return
 	if not _target_valid():
-		target = _find_target(8.0)
-		if target == null:
-			# ninguem mais no ar: o combo acaba (se o finisher esta saindo, deixa terminar o golpe)
-			if state == State.HOVER:
-				end_air_combo()
-			else:
-				movement_controller.forced_velocity = Vector3.ZERO
-			return
+		end_air_combo()
+		return
 	_face_target()
 	var v : Vector3 = (_goal_position() - player.global_position) * follow_gain
 	v.y = 0.0 if target.impact_hold_left > 0 else v.y + minf(target.velocity.y, 0.0)
@@ -255,19 +247,18 @@ func _process_hover(delta : float) -> void:
 func _on_delivery_started(skill : ActiveSkill) -> void:
 	if state == State.NONE:
 		return
-	air_timer = air_idle_time
 	if skill.slam:
 		state = State.FINISHING
 		camera_controller.begin_slam(target)
-	for e in get_tree().get_nodes_in_group("enemies"):
-		var enemy := e as Enemy
-		if enemy != null and enemy.is_juggleable() and enemy.global_position.distance_squared_to(player.global_position) <= follow_up_range * follow_up_range:
-			enemy.hold_in_air(enemy_hang_time)   # mantem a galera suspensa enquanto o combo continua
 
-func _on_hit_landed(_hit : HitData, _hurt : CombatHurtBox) -> void:
-	if _hurt.team == CombatHurtBox.Team.BREAKABLE: return
-	if state == State.NONE:
+func _on_hit_landed(_hit : HitData, hurt : CombatHurtBox) -> void:
+	if state != State.HOVER or hurt.team != CombatHurtBox.Team.ENEMY:
 		return
+	var enemy := hurt.get_parent() as Enemy
+	if enemy == null or not enemy.is_juggleable():
+		return
+	target = enemy
+	enemy.hold_in_air(enemy_hang_time)
 	hit_count += 1
 	air_timer = air_idle_time
 	air_hit.emit(hit_count)
