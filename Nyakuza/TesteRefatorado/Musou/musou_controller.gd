@@ -2,6 +2,8 @@ extends Node
 class_name MusouController
 signal charge_changed(current: float, maximum: float)
 signal activated
+signal sphere_cast
+signal explosion_cast
 signal mode_ended
 signal activation_rejected(reason: String)
 signal field_hit(hit: HitData, hurt: CombatHurtBox)
@@ -154,6 +156,7 @@ func try_sphere() -> bool:
 	field.global_position = center
 	sphere_left = maxf(sphere_cooldown, 0.1)
 	GameplaySFX.play_at(field, "musou")
+	sphere_cast.emit()
 	return true
 
 func try_explosion() -> bool:
@@ -182,6 +185,7 @@ func try_explosion() -> bool:
 		hit.direction = (center - origin).normalized()
 		enemy.hurt_box.receive_hit(hit)
 		field_hit.emit(hit, enemy.hurt_box)
+	explosion_cast.emit()
 	return true
 
 func get_damage_multiplier() -> float:

@@ -233,12 +233,17 @@ var chain := 0
 var was_invincible := false
 var guide := Label.new()
 var training_air: AirComboController
+var training_musou: MusouController
+enum MusouLesson { ACTIVATE = 5, SPHERE, EXPLOSION, FINISH }
 const LESSONS := [
 	"Ataques básicos: acerte os três cortes em sequência.\nMouse esquerdo ×3   /   □ ×3",
 	"Faça uma esquiva.\nQ   /   ○",
 	"Lance um inimigo com o ataque pesado.\nMouse direito   /   △",
 	"Siga o inimigo enquanto ele está no ar.\nQ   /   ○   •   Se ele cair, lance de novo.",
 	"Acerte dois cortes leves na mesma perseguição aérea.\nMouse esquerdo ×2   /   □ ×2   •   Se cair, lance e siga de novo.",
+	"Musou: acertos carregam a barra. No treino ela já está cheia.\nPouse e aperte R / R1 para ativar a aura azul.",
+	"Esfera cortante: mire à frente para prender os inimigos.\nSegure R + clique esquerdo   /   segure R1 + □",
+	"Explosão: aproxime-se para atingir inimigos ao redor.\nSegure R + clique direito   /   segure R1 + △",
 	"Treino concluído! Agora derrote os dois adversários."
 ]
 
@@ -247,6 +252,11 @@ func _start_tutorial() -> void:
 	route.activate_district(0)
 	var hud := $CombatHUD as CombatHUD
 	training_air = hud.air_combo
+	training_musou = player.get_node("MusouController") as MusouController
+	training_musou.activated.connect(_training_activated)
+	training_musou.mode_ended.connect(_training_expired)
+	training_musou.sphere_cast.connect(_training_cast.bind(MusouLesson.SPHERE))
+	training_musou.explosion_cast.connect(_training_cast.bind(MusouLesson.EXPLOSION))
 	was_invincible = hud.player_health.invincible
 	hud.player_health.invincible = true
 	hud.hit_box.hit_landed.connect(_training_hit)
@@ -270,9 +280,29 @@ func _start_tutorial() -> void:
 	_training_prompt()
 
 func _training_prompt() -> void:
+	if lesson in [MusouLesson.SPHERE, MusouLesson.EXPLOSION] and not training_musou.active:
+		guide.text = "A aura acabou. Sua barra já foi recarregada.\nNo chão, aperte R / R1 para retomar esta etapa."
+		return
 	guide.text = LESSONS[lesson]
 	if lesson == 0 or lesson == 4:
 		guide.text += "   [%d/%d]" % [chain, 3 if lesson == 0 else 2]
+
+func _training_activated() -> void:
+	if stage != Stage.TUTORIAL: return
+	if lesson == MusouLesson.ACTIVATE: lesson = MusouLesson.SPHERE
+	_training_prompt()
+
+func _training_expired() -> void:
+	if stage != Stage.TUTORIAL or lesson not in [MusouLesson.SPHERE, MusouLesson.EXPLOSION]: return
+	training_musou.add_charge(training_musou.max_charge)
+	_training_prompt()
+
+func _training_cast(expected: int) -> void:
+	if stage != Stage.TUTORIAL or lesson != expected: return
+	lesson += 1
+	if lesson == MusouLesson.FINISH:
+		for enemy in trainees: enemy.health.tutorial_floor = 0.0
+	_training_prompt()
 
 func _training_hit(hit: HitData, hurt: CombatHurtBox) -> void:
 	if stage != Stage.TUTORIAL or not trainees.has(hurt.get_parent()): return
@@ -288,8 +318,9 @@ func _training_hit(hit: HitData, hurt: CombatHurtBox) -> void:
 		if chain == (2 if aerial else 3):
 			lesson += 1
 			chain = 0
-			if lesson == 5:
-				for enemy in trainees: enemy.health.tutorial_floor = 0.0
+			if lesson == MusouLesson.ACTIVATE:
+				training_musou.end_mode()
+				training_musou.add_charge(training_musou.max_charge)
 	elif lesson == 2 and hit.knockup > 0 and (hurt.get_parent() as Enemy).is_juggleable():
 		lesson = 3
 	_training_prompt()
